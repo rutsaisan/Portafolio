@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="img/favicon.png" type="image/png">
+    <title>Spellbook — The Little Witch Simulator</title>
+    <!-- Versión fija: las más nuevas ya no incluyen el icono de GitHub -->
+    <script src="https://unpkg.com/lucide@0.460.0"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Quicksand:wght@300;500;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* --- Paleta de Spellbook --- */
+        :root {
+            --bg-body: #f6efff;
+            --text-main: #2c1b4d;
+            --text-p: #473566;
+            --bg-box: #ffffff;
+            --border-color: #e0cdf7;
+            --titulo: #5b2c8f;
+            --linea: #d0b0f0;
+            --badge-bg: #efe2fb;
+            --acento: #6d35ab;
+            --acento-hover: #542688;
+        }
+
+        body.dark-mode {
+            --bg-body: #150b26;
+            --text-main: #f6ecff;
+            --text-p: #d8c8ec;
+            --bg-box: #22143d;
+            --border-color: #46306b;
+            --titulo: #ffd27a;
+            --linea: #46306b;
+            --badge-bg: #46306b;
+        }
+
+        /* --- Estilos Generales --- */
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-body);
+            color: var(--text-main);
+            transition: background 0.4s ease;
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        /* --- Header --- */
+        header {
+            background: linear-gradient(to bottom, rgba(70, 30, 120, 0.35), rgba(29, 17, 54, 0.85)),
+                url('img/Spellbook.jpg');
+            background-color: #1d1136;
+            background-size: cover;
+            background-position: center 60%;
+            color: white;
+            padding: 80px 20px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 3.5rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8), 0 0 20px rgba(255, 210, 122, 0.6);
+        }
+
+        header h2 {
+            margin-top: 15px;
+            font-size: 1.4rem;
+            font-weight: 300;
+            opacity: 0.95;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.7);
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 2.1rem;
+            }
+
+            header h2 {
+                font-size: 1.1rem;
+            }
+        }
+
+        .icon-header {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 55px;
+            height: 55px;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+        }
+
+        .header-controls {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+        }
+
+        .theme-toggle {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(5px);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        /* --- Contenido Principal --- */
+        main {
+            max-width: 900px;
+            margin: auto;
+            padding: 30px;
+        }
+
+        .portada-box {
+            box-sizing: border-box;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto 40px auto;
+            padding: 40px;
+            text-align: center;
+            background: var(--bg-box);
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+        }
+
+        .portada-box svg {
+            color: var(--titulo);
+        }
+
+        .portada-box h2 {
+            margin-top: 15px;
+            color: var(--text-main);
+        }
+
+        h2.section-title {
+            color: var(--titulo);
+            border-bottom: 2px solid var(--linea);
+            padding-bottom: 10px;
+            margin-top: 40px;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        h3 {
+            color: var(--titulo);
+            margin-top: 0;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+        }
+
+        p {
+            line-height: 1.7;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            color: var(--text-p);
+        }
+
+        .pilares {
+            padding-left: 0;
+            margin-bottom: 30px;
+            list-style-type: none;
+        }
+
+        .pilares li {
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .pilar-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: white;
+            margin-right: 5px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        @media (min-width: 768px) {
+            .feature-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .info-box {
+            background: var(--bg-box);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s;
+        }
+
+        .info-box:hover {
+            transform: translateY(-3px);
+        }
+
+        .info-box ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .info-box li {
+            margin-bottom: 12px;
+            padding-left: 28px;
+            position: relative;
+            line-height: 1.5;
+        }
+
+        .info-box li::before {
+            content: "🌙";
+            position: absolute;
+            left: 0;
+            font-size: 1rem;
+        }
+
+        .tech-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .badge {
+            background-color: var(--badge-bg);
+            color: var(--titulo);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            border: 1px solid var(--linea);
+        }
+
+        .nota {
+            font-size: 0.95rem;
+            margin: 15px 0 0;
+        }
+
+        .folder-structure {
+            background: #1d1136;
+            color: #ffd27a;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            white-space: pre;
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        /* Galería */
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            align-items: start;
+            gap: 20px;
+            margin-top: 25px;
+            margin-bottom: 40px;
+        }
+
+        .media-item {
+            background: var(--bg-box);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .media-item img {
+            width: 100%;
+            height: auto;
+            max-height: 350px;
+            object-fit: contain;
+            display: block;
+            transition: transform 0.3s ease;
+        }
+
+        .media-item:hover img {
+            transform: scale(1.02);
+        }
+
+        .media-item p {
+            padding: 10px;
+            font-size: 0.9rem;
+            text-align: center;
+            margin: 0;
+        }
+
+        /* Botones */
+        .btn-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 50px;
+            margin-bottom: 20px;
+        }
+
+        .btn-primary {
+            background-color: var(--acento);
+            color: white;
+            padding: 15px 30px;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 50px;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--acento-hover);
+            transform: translateY(-3px);
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            background: #1d1136;
+            color: #ffd27a;
+            margin-top: 60px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="header-controls">
+            <button id="themeBtn" class="theme-toggle" title="Cambiar tema" aria-label="Cambiar tema">
+                <span id="themeIcon">🌙</span>
+            </button>
+        </div>
+        <h1>Spellbook</h1>
+        <h2>The Little Witch Simulator</h2>
+        <a href="index.html" title="Volver">
+            <img src="img/favicon.png" alt="Volver al portafolio" class="icon-header">
+        </a>
+    </header>
+
+    <main>
+        <div class="portada-box">
+            <i data-lucide="wand-sparkles" width="70" height="70"></i>
+            <h2>Una casita, un grimorio y toda la noche por delante.</h2>
+            <p style="font-style: italic; font-size: 1rem;">Simulador acogedor de pequeña bruja, en 2D y en 3D.</p>
+        </div>
+
+        <section>
+            <h2 class="section-title"><i data-lucide="info"></i> Descripción del Proyecto</h2>
+            <p>
+                <strong>Spellbook</strong> es un juego web tranquilo en el que una brujita explora, recolecta ingredientes, prepara pociones, aprende hechizos y decora su casa. Empezó en 2D y después se rehízo entero en 3D, con cada zona como un diorama sobre una isla flotante.
+            </p>
+            <p>
+                Funciona abriendo un archivo, sin servidor ni conexión. Se juega en cuatro lugares:
+            </p>
+            <ul class="pilares">
+                <li>
+                    <span class="pilar-badge" style="background-color: #7c3aed;">🏠 Casa</span>
+                    <strong>Casa encantada:</strong> caldero, grimorio, decoración y Hollín, el gato.
+                </li>
+                <li>
+                    <span class="pilar-badge" style="background-color: #b45309;">🌷 Jardín</span>
+                    <strong>Jardín lunar:</strong> flores, farolas y un estanque.
+                </li>
+                <li>
+                    <span class="pilar-badge" style="background-color: #0f766e;">🌲 Bosque</span>
+                    <strong>Bosque de los Murmullos:</strong> setas, secretos y Doña Corvina.
+                </li>
+                <li>
+                    <span class="pilar-badge" style="background-color: #be185d;">💎 Gruta</span>
+                    <strong>Gruta de los Susurros:</strong> oscura hasta que lanzas Lumos.
+                </li>
+            </ul>
+        </section>
+
+        <div class="feature-grid">
+            <div class="info-box">
+                <h3>🚀 Funcionalidades Clave</h3>
+                <ul>
+                    <li><strong>Pociones y hechizos:</strong> 8 recetas, 5 hechizos y 12 ingredientes.</li>
+                    <li><strong>Decoración:</strong> 22 objetos para personalizar la casa.</li>
+                    <li><strong>Modelado por código:</strong> personajes, muebles y naturaleza sin archivos 3D externos.</li>
+                    <li><strong>Accesibilidad:</strong> teclado, lector de pantalla, alto contraste y movimiento reducido.</li>
+                    <li><strong>Calidad automática:</strong> baja de nivel si el equipo no llega a 35 imágenes por segundo.</li>
+                </ul>
+            </div>
+
+            <div class="info-box">
+                <h3>🛠️ Stack Tecnológico</h3>
+                <div class="tech-badges">
+                    <span class="badge">JavaScript</span>
+                    <span class="badge">Three.js</span>
+                    <span class="badge">WebGL 2</span>
+                    <span class="badge">HTML5</span>
+                    <span class="badge">CSS3</span>
+                    <span class="badge">localStorage</span>
+                </div>
+                <p class="nota"><em>Arquitectura:</em> módulos con espacio de nombres propio, estado central con eventos y búsqueda de caminos A* para esquivar obstáculos.</p>
+            </div>
+        </div>
+
+        <section>
+            <h2 class="section-title"><i data-lucide="folder-tree"></i> Estructura del Proyecto</h2>
+            <div class="folder-structure">📁 SPELLBOOK_3D/
+  ├── 📁 css/            # Tokens, base, componentes y mundo
+  ├── 📁 js/state/       # Estado y progresión
+  ├── 📁 js/mechanics/   # Caldero, recetas, hechizos y personajes
+  ├── 📁 js/world/       # Zonas, rutas y decoración
+  ├── 📁 js/graphics/    # Cámara, luces y partículas
+  ├── 📁 js/models/      # Modelos creados por código
+  ├── 📁 js/scenes/      # Los cuatro dioramas
+  ├── 📁 js/ui/          # Menús, paneles y accesibilidad
+  ├── 📁 docs/           # Wireframes, mockups y pruebas
+  └── 📄 index.html      # Entrada del juego</div>
+        </section>
+
+        <section>
+            <h2 class="section-title"><i data-lucide="layout-dashboard"></i> Galería</h2>
+            <div class="media-grid">
+                <div class="media-item">
+                    <img src="Capturas proyectos/Spellbook/portada.jpg" alt="Portada de Spellbook" loading="lazy">
+                    <p>Portada</p>
+                </div>
+                <div class="media-item">
+                    <img src="Capturas proyectos/Spellbook/casa.jpg" alt="Casa encantada de Spellbook" loading="lazy">
+                    <p>Casa encantada</p>
+                </div>
+                <div class="media-item">
+                    <img src="Capturas proyectos/Spellbook/jardin.jpg" alt="Jardín lunar de Spellbook" loading="lazy">
+                    <p>Jardín lunar</p>
+                </div>
+                <div class="media-item">
+                    <img src="Capturas proyectos/Spellbook/bosque.jpg" alt="Bosque de los Murmullos de Spellbook" loading="lazy">
+                    <p>Bosque de los Murmullos</p>
+                </div>
+                <div class="media-item">
+                    <img src="Capturas proyectos/Spellbook/gruta.jpg" alt="Gruta de los Susurros de Spellbook" loading="lazy">
+                    <p>Gruta de los Susurros</p>
+                </div>
+                <div class="media-item">
+                    <img src="Capturas proyectos/Spellbook/caldero.jpg" alt="Caldero de Spellbook" loading="lazy">
+                    <p>Caldero</p>
+                </div>
+                <div class="media-item">
+                    <img src="Capturas proyectos/Spellbook/grimorio.jpg" alt="Grimorio de Spellbook" loading="lazy">
+                    <p>Grimorio</p>
+                </div>
+                <div class="media-item">
+                    <img src="Capturas proyectos/Spellbook/mochila.jpg" alt="Mochila de Spellbook" loading="lazy">
+                    <p>Mochila</p>
+                </div>
+                <div class="media-item">
+                    <img src="Capturas proyectos/Spellbook/decorar.jpg" alt="Decorar la casa de Spellbook" loading="lazy">
+                    <p>Decorar la casa</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        Spellbook — La vida de una pequeña bruja.<br>
+        (c) 2026 Ruth Sainz Santos-Olmo — rutsaisan.code@gmail.com
+    </footer>
+
+    <script>
+        if (window.lucide) lucide.createIcons();
+
+        const themeBtn = document.getElementById('themeBtn');
+        const themeIcon = document.getElementById('themeIcon');
+
+        function aplicarTema(oscuro) {
+            document.body.classList.toggle('dark-mode', oscuro);
+            themeIcon.textContent = oscuro ? '☀️' : '🌙';
+        }
+
+        // Misma preferencia que la portada del portafolio
+        aplicarTema(localStorage.getItem('modo-oscuro') === 'activo');
+
+        themeBtn.addEventListener('click', () => {
+            const oscuro = !document.body.classList.contains('dark-mode');
+            aplicarTema(oscuro);
+            localStorage.setItem('modo-oscuro', oscuro ? 'activo' : 'inactivo');
+        });
+    </script>
+</body>
+
+</html>

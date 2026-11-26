@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="img/favicon.png" type="image/png">
+    <title>JARVIS — Asistente personal local</title>
+    <!-- Versión fija: las más nuevas ya no incluyen el icono de GitHub -->
+    <script src="https://unpkg.com/lucide@0.460.0"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Quicksand:wght@300;500;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* --- Paleta de J.A.R.V.I.S. --- */
+        :root {
+            --bg-body: #f7e9ff;
+            --text-main: #30103a;
+            --text-p: #441a57;
+            --bg-box: #ffffff;
+            --border-color: #e8c8ff;
+            --titulo: #6b129f;
+            --linea: #dcb5ff;
+            --badge-bg: #f3e2ff;
+            --acento: #8c1bd1;
+            --acento-hover: #6b129f;
+        }
+
+        body.dark-mode {
+            --bg-body: #08030f;
+            --text-main: #f1e6ff;
+            --text-p: #d4bff0;
+            --bg-box: #150826;
+            --border-color: #3b1a66;
+            --titulo: #c58bff;
+            --linea: #3b1a66;
+            --badge-bg: #3b1a66;
+        }
+
+        /* --- Estilos Generales --- */
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-body);
+            color: var(--text-main);
+            transition: background 0.4s ease;
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        /* --- Header --- */
+        header {
+            background: linear-gradient(to bottom, rgba(60, 10, 110, 0.45), rgba(5, 2, 11, 0.85)),
+                url('img/JARVIS.jpg');
+            background-color: #0b0418;
+            background-size: cover;
+            background-position: center 45%;
+            color: white;
+            padding: 80px 20px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 3.5rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8), 0 0 20px rgba(180, 75, 255, 0.7);
+        }
+
+        header h2 {
+            margin-top: 15px;
+            font-size: 1.4rem;
+            font-weight: 300;
+            opacity: 0.95;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.7);
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 2.1rem;
+            }
+
+            header h2 {
+                font-size: 1.1rem;
+            }
+        }
+
+        .icon-header {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 55px;
+            height: 55px;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+        }
+
+        .header-controls {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+        }
+
+        .theme-toggle {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(5px);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        /* --- Contenido Principal --- */
+        main {
+            max-width: 900px;
+            margin: auto;
+            padding: 30px;
+        }
+
+        .portada-box {
+            box-sizing: border-box;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto 40px auto;
+            padding: 40px;
+            text-align: center;
+            background: var(--bg-box);
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+        }
+
+        .portada-box svg {
+            color: var(--titulo);
+        }
+
+        .portada-box h2 {
+            margin-top: 15px;
+            color: var(--text-main);
+        }
+
+        h2.section-title {
+            color: var(--titulo);
+            border-bottom: 2px solid var(--linea);
+            padding-bottom: 10px;
+            margin-top: 40px;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        h3 {
+            color: var(--titulo);
+            margin-top: 0;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+        }
+
+        p {
+            line-height: 1.7;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            color: var(--text-p);
+        }
+
+        .pilares {
+            padding-left: 0;
+            margin-bottom: 30px;
+            list-style-type: none;
+        }
+
+        .pilares li {
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .pilar-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: white;
+            margin-right: 5px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        @media (min-width: 768px) {
+            .feature-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .info-box {
+            background: var(--bg-box);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s;
+        }
+
+        .info-box:hover {
+            transform: translateY(-3px);
+        }
+
+        .info-box ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .info-box li {
+            margin-bottom: 12px;
+            padding-left: 28px;
+            position: relative;
+            line-height: 1.5;
+        }
+
+        .info-box li::before {
+            content: "🟣";
+            position: absolute;
+            left: 0;
+            font-size: 1rem;
+        }
+
+        .tech-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .badge {
+            background-color: var(--badge-bg);
+            color: var(--titulo);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            border: 1px solid var(--linea);
+        }
+
+        .nota {
+            font-size: 0.95rem;
+            margin: 15px 0 0;
+        }
+
+        .folder-structure {
+            background: #0b0418;
+            color: #d0a0ff;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            white-space: pre;
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        /* Galería */
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            align-items: start;
+            gap: 20px;
+            margin-top: 25px;
+            margin-bottom: 40px;
+        }
+
+        .media-item {
+            background: var(--bg-box);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .media-item img {
+            width: 100%;
+            height: auto;
+            max-height: 350px;
+            object-fit: contain;
+            display: block;
+            transition: transform 0.3s ease;
+        }
+
+        .media-item:hover img {
+            transform: scale(1.02);
+        }
+
+        .media-item p {
+            padding: 10px;
+            font-size: 0.9rem;
+            text-align: center;
+            margin: 0;
+        }
+
+        /* Botones */
+        .btn-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 50px;
+            margin-bottom: 20px;
+        }
+
+        .btn-primary {
+            background-color: var(--acento);
+            color: white;
+            padding: 15px 30px;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 50px;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--acento-hover);
+            transform: translateY(-3px);
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            background: #0b0418;
+            color: #d0a0ff;
+            margin-top: 60px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="header-controls">
+            <button id="themeBtn" class="theme-toggle" title="Cambiar tema" aria-label="Cambiar tema">
+                <span id="themeIcon">🌙</span>
+            </button>
+        </div>
+        <h1>J.A.R.V.I.S.</h1>
+        <h2>Asistente de escritorio con voz, memoria y sarcasmo</h2>
+        <a href="index.html" title="Volver">
+            <img src="img/favicon.png" alt="Volver al portafolio" class="icon-header">
+        </a>
+    </header>
+
+    <main>
+        <div class="portada-box">
+            <i data-lucide="bot" width="70" height="70"></i>
+            <h2>Tu asistente, en tu ordenador.</h2>
+            <p style="font-style: italic; font-size: 1rem;">El modelo de lenguaje funciona en local con Ollama.</p>
+        </div>
+
+        <section>
+            <h2 class="section-title"><i data-lucide="info"></i> Descripción del Proyecto</h2>
+            <p>
+                <strong>JARVIS</strong> es un asistente personal de escritorio para Windows con el que se puede hablar o escribir. Recuerda lo que le cuentas, controla el ordenador y responde con una personalidad sarcástica que se puede ajustar.
+            </p>
+            <p>
+                Nació como un programa de consola y ha crecido hasta tener una interfaz HUD propia. Se apoya en cuatro pilares:
+            </p>
+            <ul class="pilares">
+                <li>
+                    <span class="pilar-badge" style="background-color: #7c3aed;">🎙️ Voz</span>
+                    <strong>Conversación hablada:</strong> escucha con Whisper en local y responde con voces neuronales.
+                </li>
+                <li>
+                    <span class="pilar-badge" style="background-color: #b45309;">🧠 Memoria</span>
+                    <strong>Recuerda y olvida cuando quieras:</strong> los recuerdos y el historial se guardan en SQLite.
+                </li>
+                <li>
+                    <span class="pilar-badge" style="background-color: #0f766e;">🖥️ Control</span>
+                    <strong>Maneja el PC:</strong> programas, música, recordatorios, archivos y volumen.
+                </li>
+                <li>
+                    <span class="pilar-badge" style="background-color: #be185d;">🛡️ Seguridad</span>
+                    <strong>Acciones delicadas:</strong> piden confirmación o una palabra de seguridad.
+                </li>
+            </ul>
+        </section>
+
+        <div class="feature-grid">
+            <div class="info-box">
+                <h3>🚀 Funcionalidades Clave</h3>
+                <ul>
+                    <li><strong>Reglas de honestidad:</strong> busca los datos en Internet en vez de inventarlos y no finge acciones que no ha hecho.</li>
+                    <li><strong>Secuencias:</strong> entiende varias órdenes seguidas, como «abre Spotify y sube el volumen».</li>
+                    <li><strong>Asistente flotante:</strong> un reactor siempre visible para hablarle desde cualquier programa.</li>
+                    <li><strong>Herramientas MCP:</strong> se puede ampliar con servidores MCP locales.</li>
+                    <li><strong>Modo simulación:</strong> permite probarlo sin ejecutar nada en el PC.</li>
+                </ul>
+            </div>
+
+            <div class="info-box">
+                <h3>🛠️ Stack Tecnológico</h3>
+                <div class="tech-badges">
+                    <span class="badge">Python 3.11</span>
+                    <span class="badge">Ollama</span>
+                    <span class="badge">Whisper</span>
+                    <span class="badge">PySide6</span>
+                    <span class="badge">Flask</span>
+                    <span class="badge">SQLite</span>
+                    <span class="badge">HTML, CSS y JS</span>
+                    <span class="badge">pytest</span>
+                </div>
+                <p class="nota"><em>Arquitectura:</em> un orquestador convierte cada frase en una intención, comprueba los permisos y decide si responde el modelo o actúa una herramienta.</p>
+            </div>
+        </div>
+
+        <section>
+            <h2 class="section-title"><i data-lucide="folder-tree"></i> Estructura del Proyecto</h2>
+            <div class="folder-structure">📁 JARVIS/
+  ├── 📁 core/       # Orquestador, modelo, personalidad y base de datos
+  ├── 📁 tools/      # Intenciones, seguridad, memoria y control del PC
+  ├── 📁 voice/      # Escucha y síntesis de voz
+  ├── 📁 ui/         # Servidor local, ventana y HUD web
+  ├── 📁 tests/      # Pruebas automáticas
+  └── 📄 jarvis.py   # Punto de entrada</div>
+        </section>
+
+        <section>
+            <h2 class="section-title"><i data-lucide="layout-dashboard"></i> Galería</h2>
+            <div class="media-grid">
+                <div class="media-item">
+                    <img src="Capturas proyectos/JARVIS/inicio.jpg" alt="Interfaz HUD de J.A.R.V.I.S." loading="lazy">
+                    <p>Interfaz HUD</p>
+                </div>
+                <div class="media-item">
+                    <img src="Capturas proyectos/JARVIS/chat.jpg" alt="Chat y acciones de J.A.R.V.I.S." loading="lazy">
+                    <p>Chat y acciones</p>
+                </div>
+                <div class="media-item">
+                    <img src="Capturas proyectos/JARVIS/memoria.jpg" alt="Panel de memoria de J.A.R.V.I.S." loading="lazy">
+                    <p>Panel de memoria</p>
+                </div>
+                <div class="media-item">
+                    <img src="Capturas proyectos/JARVIS/herramientas.jpg" alt="Herramientas de J.A.R.V.I.S." loading="lazy">
+                    <p>Herramientas</p>
+                </div>
+                <div class="media-item">
+                    <img src="Capturas proyectos/JARVIS/ajustes.jpg" alt="Ajustes y personalidad de J.A.R.V.I.S." loading="lazy">
+                    <p>Ajustes y personalidad</p>
+                </div>
+            </div>
+            <p class="nota">Capturas tomadas en modo simulación.</p>
+        </section>
+
+        <div class="btn-container">
+            <a href="https://github.com/rutsaisan/JARVIS" class="btn-primary" target="_blank" rel="noopener">
+                <i data-lucide="github"></i> Ver Código en GitHub
+            </a>
+        </div>
+
+    </main>
+
+    <footer>
+        JARVIS — Asistente personal con licencia MIT.<br>
+        (c) 2026 Ruth Sainz Santos-Olmo — rutsaisan.code@gmail.com
+    </footer>
+
+    <script>
+        if (window.lucide) lucide.createIcons();
+
+        const themeBtn = document.getElementById('themeBtn');
+        const themeIcon = document.getElementById('themeIcon');
+
+        function aplicarTema(oscuro) {
+            document.body.classList.toggle('dark-mode', oscuro);
+            themeIcon.textContent = oscuro ? '☀️' : '🌙';
+        }
+
+        // Misma preferencia que la portada del portafolio
+        aplicarTema(localStorage.getItem('modo-oscuro') === 'activo');
+
+        themeBtn.addEventListener('click', () => {
+            const oscuro = !document.body.classList.contains('dark-mode');
+            aplicarTema(oscuro);
+            localStorage.setItem('modo-oscuro', oscuro ? 'activo' : 'inactivo');
+        });
+    </script>
+</body>
+
+</html>

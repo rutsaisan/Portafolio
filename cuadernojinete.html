@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="img/favicon.png" type="image/png">
+    <title>El Cuaderno del Jinete — Simulador de dragón</title>
+    <!-- Versión fija: las más nuevas ya no incluyen el icono de GitHub -->
+    <script src="https://unpkg.com/lucide@0.460.0"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Quicksand:wght@300;500;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* --- Paleta de El Cuaderno del Jinete --- */
+        :root {
+            --bg-body: #f6ecd6;
+            --text-main: #3b2416;
+            --text-p: #553a28;
+            --bg-box: #ffffff;
+            --border-color: #dcc59a;
+            --titulo: #8e2a1c;
+            --linea: #d2b27c;
+            --badge-bg: #f0dfba;
+            --acento: #9a2f20;
+            --acento-hover: #772115;
+        }
+
+        body.dark-mode {
+            --bg-body: #1b120c;
+            --text-main: #f6e8cf;
+            --text-p: #dcc9a9;
+            --bg-box: #2a1c13;
+            --border-color: #523a26;
+            --titulo: #e9a07c;
+            --linea: #523a26;
+            --badge-bg: #523a26;
+        }
+
+        /* --- Estilos Generales --- */
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-body);
+            color: var(--text-main);
+            transition: background 0.4s ease;
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        /* --- Header --- */
+        header {
+            background: linear-gradient(to bottom, rgba(70, 35, 20, 0.45), rgba(42, 24, 14, 0.85)),
+                url('img/Cuaderno_Jinete.jpg');
+            background-color: #2a180e;
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 80px 20px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 3.5rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8), 0 0 20px rgba(230, 180, 80, 0.5);
+        }
+
+        header h2 {
+            margin-top: 15px;
+            font-size: 1.4rem;
+            font-weight: 300;
+            opacity: 0.95;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.7);
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 2.1rem;
+            }
+
+            header h2 {
+                font-size: 1.1rem;
+            }
+        }
+
+        .icon-header {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 55px;
+            height: 55px;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+        }
+
+        .header-controls {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+        }
+
+        .theme-toggle {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(5px);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        /* --- Contenido Principal --- */
+        main {
+            max-width: 900px;
+            margin: auto;
+            padding: 30px;
+        }
+
+        .portada-box {
+            box-sizing: border-box;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto 40px auto;
+            padding: 40px;
+            text-align: center;
+            background: var(--bg-box);
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+        }
+
+        .portada-box svg {
+            color: var(--titulo);
+        }
+
+        .portada-box h2 {
+            margin-top: 15px;
+            color: var(--text-main);
+        }
+
+        h2.section-title {
+            color: var(--titulo);
+            border-bottom: 2px solid var(--linea);
+            padding-bottom: 10px;
+            margin-top: 40px;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        h3 {
+            color: var(--titulo);
+            margin-top: 0;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+        }
+
+        p {
+            line-height: 1.7;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            color: var(--text-p);
+        }
+
+        .pilares {
+            padding-left: 0;
+            margin-bottom: 30px;
+            list-style-type: none;
+        }
+
+        .pilares li {
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .pilar-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: white;
+            margin-right: 5px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        @media (min-width: 768px) {
+            .feature-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .info-box {
+            background: var(--bg-box);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s;
+        }
+
+        .info-box:hover {
+            transform: translateY(-3px);
+        }
+
+        .info-box ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .info-box li {
+            margin-bottom: 12px;
+            padding-left: 28px;
+            position: relative;
+            line-height: 1.5;
+        }
+
+        .info-box li::before {
+            content: "🐉";
+            position: absolute;
+            left: 0;
+            font-size: 1rem;
+        }
+
+        .tech-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .badge {
+            background-color: var(--badge-bg);
+            color: var(--titulo);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            border: 1px solid var(--linea);
+        }
+
+        .nota {
+            font-size: 0.95rem;
+            margin: 15px 0 0;
+        }
+
+        .folder-structure {
+            background: #2a180e;
+            color: #e8cf9d;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            white-space: pre;
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        /* Galería */
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            align-items: start;
+            gap: 20px;
+            margin-top: 25px;
+            margin-bottom: 40px;
+        }
+
+        .media-item {
+            background: var(--bg-box);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .media-item img {
+            width: 100%;
+            height: auto;
+            max-height: 350px;
+            object-fit: contain;
+            display: block;
+            transition: transform 0.3s ease;
+        }
+
+        .media-item:hover img {
+            transform: scale(1.02);
+        }
+
+        .media-item p {
+            padding: 10px;
+            font-size: 0.9rem;
+            text-align: center;
+            margin: 0;
+        }
+
+        /* Botones */
+        .btn-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 50px;
+            margin-bottom: 20px;
+        }
+
+        .btn-primary {
+            background-color: var(--acento);
+            color: white;
+            padding: 15px 30px;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 50px;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--acento-hover);
+            transform: translateY(-3px);
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            background: #2a180e;
+            color: #e8cf9d;
+            margin-top: 60px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="header-controls">
+            <button id="themeBtn" class="theme-toggle" title="Cambiar tema" aria-label="Cambiar tema">
+                <span id="themeIcon">🌙</span>
+            </button>
+        </div>
+        <h1>El Cuaderno del Jinete</h1>
+        <h2>Aprende a montar un dragón con gestos de la mano</h2>
+        <a href="index.html" title="Volver">
+            <img src="img/favicon.png" alt="Volver al portafolio" class="icon-header">
+        </a>
+    </header>
+
+    <main>
+        <div class="portada-box">
+            <i data-lucide="hand" width="70" height="70"></i>
+            <h2>No intentes nada sin leer cada página.</h2>
+            <p style="font-style: italic; font-size: 1rem;">Un cuaderno de notas, una dragona llamada Brasa y tu mano delante de la cámara.</p>
+        </div>
+
+        <section>
+            <h2 class="section-title"><i data-lucide="info"></i> Descripción del Proyecto</h2>
+            <p>
+                <strong>El Cuaderno del Jinete</strong> es un simulador 3D para aprender a montar un dragón paso a paso. A la izquierda hay un cuaderno con notas, el gesto que toca y el progreso; a la derecha, un mundo 3D que se controla con la mano.
+            </p>
+            <p>
+                Combina una interfaz gráfica con una interfaz natural. El camino tiene siete pasos, con gestos como estos:
+            </p>
+            <ul class="pilares">
+                <li>
+                    <span class="pilar-badge" style="background-color: #7c3aed;">☝️ Índice</span>
+                    <strong>Acercarse:</strong> la cámara avanza mientras mantienes el gesto.
+                </li>
+                <li>
+                    <span class="pilar-badge" style="background-color: #b45309;">✋ Palma</span>
+                    <strong>Ganarse su confianza:</strong> hay que dejar la mano quieta o se asusta.
+                </li>
+                <li>
+                    <span class="pilar-badge" style="background-color: #0f766e;">✊ Puño</span>
+                    <strong>Ponerle la silla:</strong> se agarra, se arrastra y se suelta en el lomo.
+                </li>
+                <li>
+                    <span class="pilar-badge" style="background-color: #be185d;">👍 Pulgar</span>
+                    <strong>Subirse y volar:</strong> después toca despegar, cruzar tres aros y aterrizar.
+                </li>
+            </ul>
+        </section>
+
+        <div class="feature-grid">
+            <div class="info-box">
+                <h3>🚀 Funcionalidades Clave</h3>
+                <ul>
+                    <li><strong>Reconocimiento de gestos:</strong> MediaPipe detecta el gesto y 21 puntos de la mano.</li>
+                    <li><strong>Sin falsos positivos:</strong> un gesto cuenta cuando se repite cuatro fotogramas seguidos.</li>
+                    <li><strong>Modo sin cámara:</strong> también se juega con teclado y ratón.</li>
+                    <li><strong>Sonido generado:</strong> viento, alas y rugidos creados con Web Audio.</li>
+                    <li><strong>Lectura en voz alta:</strong> el cuaderno puede leer cada paso.</li>
+                </ul>
+            </div>
+
+            <div class="info-box">
+                <h3>🛠️ Stack Tecnológico</h3>
+                <div class="tech-badges">
+                    <span class="badge">JavaScript</span>
+                    <span class="badge">Three.js</span>
+                    <span class="badge">MediaPipe</span>
+                    <span class="badge">Web Audio API</span>
+                    <span class="badge">Web Speech API</span>
+                    <span class="badge">HTML5</span>
+                    <span class="badge">CSS3</span>
+                </div>
+                <p class="nota"><em>Arquitectura:</em> módulos separados para los gestos, la escena, el dragón, el cuaderno y el sonido.</p>
+            </div>
+        </div>
+
+        <section>
+            <h2 class="section-title"><i data-lucide="folder-tree"></i> Estructura del Proyecto</h2>
+            <div class="folder-structure">📁 simulador-dragon/
+  ├── 📁 css/                  # Aspecto del cuaderno y los paneles
+  ├── 📄 js/main.js            # Pasos, vuelo, cámara y bucle principal
+  ├── 📄 js/gestos.js          # Cámara con MediaPipe o teclado y ratón
+  ├── 📄 js/escena.js          # Cielo, mar, isla y aros
+  ├── 📄 js/dragon-modelo.js   # Modelo del dragón y su animación
+  ├── 📄 js/libreta.js         # Páginas, progreso y voz
+  ├── 📄 js/sonido.js          # Sonidos generados
+  └── 📄 index.html            # Estructura de la página</div>
+        </section>
+
+        <section>
+            <h2 class="section-title"><i data-lucide="layout-dashboard"></i> Galería</h2>
+            <div class="media-grid">
+                <div class="media-item">
+                    <img src="Capturas proyectos/El Cuaderno del Jinete/inicio.jpg" alt="Pantalla de inicio de El Cuaderno del Jinete" loading="lazy">
+                    <p>Pantalla de inicio</p>
+                </div>
+                <div class="media-item">
+                    <img src="Capturas proyectos/El Cuaderno del Jinete/portada.jpg" alt="Portada del cuaderno de El Cuaderno del Jinete" loading="lazy">
+                    <p>Portada del cuaderno</p>
+                </div>
+                <div class="media-item">
+                    <img src="Capturas proyectos/El Cuaderno del Jinete/acercarse.jpg" alt="Acercarse sin asustarla de El Cuaderno del Jinete" loading="lazy">
+                    <p>Acercarse sin asustarla</p>
+                </div>
+                <div class="media-item">
+                    <img src="Capturas proyectos/El Cuaderno del Jinete/confianza.jpg" alt="Ganarse su confianza de El Cuaderno del Jinete" loading="lazy">
+                    <p>Ganarse su confianza</p>
+                </div>
+                <div class="media-item">
+                    <img src="Capturas proyectos/El Cuaderno del Jinete/silla.jpg" alt="Ponerle la silla de El Cuaderno del Jinete" loading="lazy">
+                    <p>Ponerle la silla</p>
+                </div>
+                <div class="media-item">
+                    <img src="Capturas proyectos/El Cuaderno del Jinete/subirse.jpg" alt="Subirse al lomo de El Cuaderno del Jinete" loading="lazy">
+                    <p>Subirse al lomo</p>
+                </div>
+                <div class="media-item">
+                    <img src="Capturas proyectos/El Cuaderno del Jinete/despegar.jpg" alt="Despegar de El Cuaderno del Jinete" loading="lazy">
+                    <p>Despegar</p>
+                </div>
+                <div class="media-item">
+                    <img src="Capturas proyectos/El Cuaderno del Jinete/aros.jpg" alt="Volar por los aros de El Cuaderno del Jinete" loading="lazy">
+                    <p>Volar por los aros</p>
+                </div>
+            </div>
+            <p class="nota">Créditos: modelo «Dragon Rigged and Game Ready» de 3DHaupt (CGTrader, uso no comercial) y cielo «Citrus Orchard (Pure Sky)» de Poly Haven (CC0). El modelo no se incluye en el repositorio; sin él, el simulador usa un dragón hecho con figuras.</p>
+        </section>
+
+        <div class="btn-container">
+            <a href="https://github.com/rutsaisan/DAM2/tree/main/Desarroyo%20de%20interfaces/EXTRAS/Unidad%202/simulador-dragon" class="btn-primary" target="_blank" rel="noopener">
+                <i data-lucide="github"></i> Ver Código en GitHub
+            </a>
+        </div>
+
+    </main>
+
+    <footer>
+        El Cuaderno del Jinete — Pasos cortos y sin hacer ruido.<br>
+        (c) 2026 Ruth Sainz Santos-Olmo — rutsaisan.code@gmail.com
+    </footer>
+
+    <script>
+        if (window.lucide) lucide.createIcons();
+
+        const themeBtn = document.getElementById('themeBtn');
+        const themeIcon = document.getElementById('themeIcon');
+
+        function aplicarTema(oscuro) {
+            document.body.classList.toggle('dark-mode', oscuro);
+            themeIcon.textContent = oscuro ? '☀️' : '🌙';
+        }
+
+        // Misma preferencia que la portada del portafolio
+        aplicarTema(localStorage.getItem('modo-oscuro') === 'activo');
+
+        themeBtn.addEventListener('click', () => {
+            const oscuro = !document.body.classList.contains('dark-mode');
+            aplicarTema(oscuro);
+            localStorage.setItem('modo-oscuro', oscuro ? 'activo' : 'inactivo');
+        });
+    </script>
+</body>
+
+</html>
